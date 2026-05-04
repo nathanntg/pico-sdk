@@ -40,7 +40,7 @@ void PICO_WEAK_FUNCTION_IMPL_NAME(busy_wait_ms)(uint32_t delay_ms) {
 
 // this may or may not wrap
 PICO_WEAK_FUNCTION_DEF(time_us_64)
-uint64_t PICO_WEAK_FUNCTION_IMPL_NAME(time_us_64)() {
+uint64_t PICO_WEAK_FUNCTION_IMPL_NAME(time_us_64)(void) {
 #if defined(__unix__) || defined(__APPLE__)
 //    struct timeval tv;
 //    gettimeofday(&tv, NULL);
@@ -102,7 +102,7 @@ void hardware_alarm_unclaim(uint alarm_num) {
     claimed_alarms &= ~(1u << alarm_num);
 }
 
-int hardware_alarm_claim_unused(bool required) {
+int hardware_alarm_claim_unused(__unused bool required) {
     int alarm_id = claimed_alarms ? __builtin_clz(~claimed_alarms) : 1;
     if (alarm_id >= NUM_ALARMS) return -1;
     claimed_alarms |= 1u << alarm_id;
@@ -110,21 +110,21 @@ int hardware_alarm_claim_unused(bool required) {
 }
 
 PICO_WEAK_FUNCTION_DEF(hardware_alarm_set_callback)
-void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_set_callback)(uint alarm_num, hardware_alarm_callback_t callback) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_set_callback)(__unused uint alarm_num, __unused hardware_alarm_callback_t callback) {
     panic_unsupported();
 }
 
 PICO_WEAK_FUNCTION_DEF(hardware_alarm_set_target)
-bool PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_set_target)(uint alarm_num, absolute_time_t target) {
+bool PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_set_target)(__unused uint alarm_num, __unused absolute_time_t target) {
     panic_unsupported();
 }
 
 PICO_WEAK_FUNCTION_DEF(hardware_alarm_cancel)
-void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_cancel)(uint alarm_num) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_cancel)(__unused uint alarm_num) {
     panic_unsupported();
 }
 
 PICO_WEAK_FUNCTION_DEF(hardware_alarm_force_irq)
-void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_force_irq)(uint alarm_num) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(hardware_alarm_force_irq)(__unused uint alarm_num) {
     panic_unsupported();
 }

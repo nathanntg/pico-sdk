@@ -6,15 +6,15 @@
 
 #include "pico/stdlib.h"
 
-void setup_default_uart() {
+void setup_default_uart(void) {
 
 }
 
-void set_sys_clock_48mhz() {
+void set_sys_clock_48mhz(void) {
 
 }
 
-bool check_sys_clock_khz(uint32_t freq_khz, uint *vco_out, uint *postdiv1_out, uint *postdiv2_out) {
+bool check_sys_clock_khz(__unused uint32_t freq_khz, uint *vco_out, uint *postdiv1_out, uint *postdiv2_out) {
     *vco_out = 1000000;
     *postdiv1_out = 0;
     *postdiv2_out = 0;

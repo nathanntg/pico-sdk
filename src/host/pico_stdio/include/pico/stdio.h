@@ -15,6 +15,10 @@ typedef struct stdio_driver stdio_driver_t;
 #define STDIO_ERROR -1
 #define STDIO_NO_INPUT -2
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 static inline void stdio_usb_init() {}
 void stdio_uart_init();
 static inline void stdio_init_all() { stdio_uart_init(); }
@@ -23,6 +27,10 @@ static inline void stdio_filter_driver(stdio_driver_t *driver) {}
 static inline void stdio_set_translate_crlf(stdio_driver_t *driver, bool enabled) {}
 static inline bool stdio_usb_connected(void) { return true; }
 int getchar_timeout_us(uint32_t timeout_us);
+
+#ifdef __cplusplus
+}
+#endif
 #define puts_raw puts
 #define putchar_raw putchar
 

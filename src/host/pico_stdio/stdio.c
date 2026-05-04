@@ -18,6 +18,6 @@ int getchar_timeout_us(uint32_t timeout_us) {
     return uart_getc(uart_default);
 }
 
-void stdio_uart_init() {
+void stdio_uart_init(void) {
     uart_init(uart_default, 0);
 }

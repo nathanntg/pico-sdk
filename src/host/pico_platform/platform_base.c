@@ -10,17 +10,17 @@
 #include "hardware/timer.h"
 
 PICO_WEAK_FUNCTION_DEF(tight_loop_contents)
-void PICO_WEAK_FUNCTION_IMPL_NAME(tight_loop_contents)() {
+void PICO_WEAK_FUNCTION_IMPL_NAME(tight_loop_contents)(void) {
 
 }
 
 
 PICO_WEAK_FUNCTION_DEF(get_core_num)
-uint PICO_WEAK_FUNCTION_IMPL_NAME(get_core_num)() {
+uint PICO_WEAK_FUNCTION_IMPL_NAME(get_core_num)(void) {
     return 0;
 }
 
-void __noreturn panic_unsupported() {
+void __noreturn panic_unsupported(void) {
     panic("not supported");
 }
 
@@ -39,7 +39,7 @@ void panic(const char *fmt, ...) {
     __breakpoint();
 }
 
-void __breakpoint() {
+void __breakpoint(void) {
     #ifdef _MSC_VER
         __debugbreak();
     #else

@@ -17,18 +17,18 @@ PICO_WEAK_FUNCTION_DEF(save_and_disable_interrupts)
 
 //static uint8_t striped_spin_lock_num;
 
-uint32_t PICO_WEAK_FUNCTION_IMPL_NAME(save_and_disable_interrupts)() {
+uint32_t PICO_WEAK_FUNCTION_IMPL_NAME(save_and_disable_interrupts)(void) {
     return 0;
 }
 
 PICO_WEAK_FUNCTION_DEF(restore_interrupts)
 
-void PICO_WEAK_FUNCTION_IMPL_NAME(restore_interrupts)(uint32_t status) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(restore_interrupts)(__unused uint32_t status) {
 }
 
 PICO_WEAK_FUNCTION_DEF(restore_interrupts_from_disabled)
 
-void PICO_WEAK_FUNCTION_IMPL_NAME(restore_interrupts_from_disabled)(uint32_t status) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(restore_interrupts_from_disabled)(__unused uint32_t status) {
 }
 
 PICO_WEAK_FUNCTION_DEF(disable_interrupts)
@@ -89,7 +89,7 @@ void PICO_WEAK_FUNCTION_IMPL_NAME(spin_unlock_unsafe)(spin_lock_t *lock) {
 
 PICO_WEAK_FUNCTION_DEF(spin_unlock)
 
-void PICO_WEAK_FUNCTION_IMPL_NAME(spin_unlock)(spin_lock_t *lock, uint32_t saved_irq) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(spin_unlock)(spin_lock_t *lock, __unused uint32_t saved_irq) {
     spin_unlock_unsafe(lock);
 }
 
@@ -118,6 +118,27 @@ PICO_WEAK_FUNCTION_DEF(__sev_c)
 
 volatile bool event_fired;
 
+#ifdef __clang__
+// Clang treats __sev/__wfi/__wfe as ARM target builtins and refuses to allow
+// user code to define functions with those names. Use #pragma weak alias form
+// to map the builtin name to a safely-named implementation.
+#pragma weak __sev = __sev_pico_host_impl
+void __sev_pico_host_impl(void) {
+    event_fired = true;
+}
+
+#pragma weak __wfi = __wfi_pico_host_impl
+void __wfi_pico_host_impl(void) {
+    panic("Can't wait on irq for host core0 only implementation");
+}
+
+#pragma weak __wfe = __wfe_pico_host_impl
+void __wfe_pico_host_impl(void) {
+    while (!event_fired) tight_loop_contents();
+}
+#else
+PICO_WEAK_FUNCTION_DEF(__sev)
+
 void PICO_WEAK_FUNCTION_IMPL_NAME(__sev_c)() {
     event_fired = true;
 }
@@ -133,6 +154,7 @@ PICO_WEAK_FUNCTION_DEF(__wfe_c)
 void PICO_WEAK_FUNCTION_IMPL_NAME(__wfe_c)() {
     while (!event_fired) tight_loop_contents();
 }
+#endif
 
 PICO_WEAK_FUNCTION_DEF(clear_spin_locks)
 
@@ -143,28 +165,28 @@ void PICO_WEAK_FUNCTION_IMPL_NAME(clear_spin_locks)(void) {
 }
 
 PICO_WEAK_FUNCTION_DEF(next_striped_spin_lock_num)
-uint PICO_WEAK_FUNCTION_IMPL_NAME(next_striped_spin_lock_num)() {
+uint PICO_WEAK_FUNCTION_IMPL_NAME(next_striped_spin_lock_num)(void) {
     return 0;
 }
 
 PICO_WEAK_FUNCTION_DEF(spin_lock_claim)
-void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim)(uint lock_num) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim)(__unused uint lock_num) {
 }
 
 PICO_WEAK_FUNCTION_DEF(spin_lock_claim_mask)
-void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim_mask)(uint32_t mask) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim_mask)(__unused uint32_t mask) {
 }
 
 PICO_WEAK_FUNCTION_DEF(spin_lock_unclaim)
-void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_unclaim)(uint lock_num) {
+void PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_unclaim)(__unused uint lock_num) {
 }
 
 PICO_WEAK_FUNCTION_DEF(spin_lock_claim_unused)
-int PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim_unused)(bool required) {
+int PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_claim_unused)(__unused bool required) {
     return 0;
 }
 
 PICO_WEAK_FUNCTION_DEF(spin_lock_num)
-uint PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_num)(spin_lock_t *lock) {
+uint PICO_WEAK_FUNCTION_IMPL_NAME(spin_lock_num)(__unused spin_lock_t *lock) {
     return 0;
 }

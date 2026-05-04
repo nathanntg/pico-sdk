@@ -54,7 +54,12 @@ uint64_t PICO_WEAK_FUNCTION_IMPL_NAME(time_us_64)() {
 }
 
 PICO_WEAK_FUNCTION_DEF(timer_us_32)
-uint32_t PICO_WEAK_FUNCTION_IMPL_NAME(timer_us_32)() {
+uint32_t PICO_WEAK_FUNCTION_IMPL_NAME(timer_us_32)(void) {
+    return (uint32_t) time_us_64();
+}
+
+PICO_WEAK_FUNCTION_DEF(time_us_32)
+uint32_t PICO_WEAK_FUNCTION_IMPL_NAME(time_us_32)(void) {
     return (uint32_t) time_us_64();
 }
 
